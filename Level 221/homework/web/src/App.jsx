@@ -2,6 +2,7 @@ import MainPage from "./component/MainPage"
 import Profile from "./component/Profile"
 import Login from "./component/Login"
 import Register from "./component/Register"
+import Protected from './component/Protected';
 import { createContext, useEffect, useState } from "react"
 import api from "./api/axsios"
 import { Routes, Route } from "react-router-dom"
@@ -24,10 +25,10 @@ function App() {
   return (
     <UserContext.Provider value={{currentUser, setCurrentUser}}>
       <Routes>
-        <Route path="/" index element={<MainPage/>}/>
-        <Route path="/login" element={<Login/>}/>
-        <Route path="/register" element={<Register/>}/>
-        <Route path="/profile" element={<Profile/>}/>
+        <Route path="/" element={<Protected><MainPage/></Protected>}/>
+        <Route path="/login" element={<Protected><Login/></Protected>}/>
+        <Route path="/register" element={<Protected><Register/></Protected>}/>
+        <Route path="/profile" element={<Protected><Profile/></Protected>}/>
       </Routes>
     </UserContext.Provider>
   )
