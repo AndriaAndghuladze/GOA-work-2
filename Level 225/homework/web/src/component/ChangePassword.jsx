@@ -1,14 +1,24 @@
 import React, { useState } from 'react';
-import axios from 'axsios';
+import api from '../api/axsios';
 
 export default function ChangePassword() {
     const [oldPassword, setOldPassword] = useState('');
     const [newPassword, setNewPassword] = useState('');
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
         
-        
+        try{
+            await api.post('/users/change-password/', {
+            old_password: oldPassword,
+            new_password: newPassword
+        });
+        } catch (error) {
+            console.error(error?. response?.data || error.message);
+        }
+
+
+
         console.log("ძველი პაროლი:", oldPassword);
         console.log("ახალი პაროლი:", newPassword);
     };

@@ -3,6 +3,7 @@ import Profile from "./component/Profile"
 import Login from "./component/Login"
 import Register from "./component/Register"
 import Protected from "./component/Protected";
+import ChangePassword from "./component/ChangePassword"
 import { createContext, useEffect, useState } from "react"
 import api from "./api/axsios"
 import { Routes, Route } from "react-router-dom"

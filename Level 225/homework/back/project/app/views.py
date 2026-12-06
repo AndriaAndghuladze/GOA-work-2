@@ -28,7 +28,7 @@ class UserViewSet(ModelViewSet):
     
     http_method_names = ['get', 'post', 'put', 'patch'] 
 
-    @action(detail=False, methods=['POST'], permission_classes=[IsAuthenticated])
+    @action(detail=False, methods=['POST'], permission_classes=[IsAuthenticated], url_path='change-password')
     def change_password(self, request): 
         serializer = ChangePasswordSerializer(data=request.data)
         
@@ -40,6 +40,7 @@ class UserViewSet(ModelViewSet):
             
             user.set_password(serializer.data.get("new_password"))
             user.save()
+            login(request, user)
             return Response({"message": "Password updated successfully"}, status=status.HTTP_200_OK)
             
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
