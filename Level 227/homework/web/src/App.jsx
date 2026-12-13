@@ -4,6 +4,8 @@ import Login from "./component/Login"
 import Register from "./component/Register"
 import Protected from "./component/Protected";
 import ChangePassword from "./component/ChangePassword"
+import ForgotPassword from "./component/ForgotPassowrd";
+
 import { createContext, useEffect, useState } from "react"
 import api from "./api/axsios"
 import { Routes, Route } from "react-router-dom"
@@ -31,6 +33,7 @@ function App() {
         <Route path="/register" element={<Protected><Register/></Protected>}/>
         <Route path="/profile" element={<Protected><Profile/></Protected>}/>
         <Route path="/change-password" element={<Protected><ChangePassword/></Protected>}/>
+        <Route path="/forgot-password" element={<Protected><ForgotPassword/></Protected>}/>
       </Routes>
     </UserContext.Provider>
   )

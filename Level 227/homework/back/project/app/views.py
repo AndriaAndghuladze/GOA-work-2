@@ -1,4 +1,8 @@
+import random
 from urllib import request
+
+from django.core.mail import send_mail
+from django.conf import settings
 
 from django.contrib.auth import authenticate, login
 from rest_framework import status
@@ -6,7 +10,7 @@ from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
 from django.contrib.auth import logout
 from rest_framework.decorators import api_view, action
-from .serializers import ChangePasswordSerializer, ForgotPasswordSerializer, LoginSerializer, TaskSerializer, UserSerializer
+from .serializers import ChangePasswordSerializer, ForgotPasswordSerializer, LoginSerializer, TaskSerializer, UserSerializer, ResetPasswordSerializer
 from .models import Task, User
 from rest_framework.permissions import IsAuthenticated
 from django.contrib.auth import authenticate, login, logout
@@ -62,18 +66,7 @@ class UserViewSet(ModelViewSet):
                 return Response(serializer.data)
             return Response(serializer.errors)
 
-    def change_password(self, request):
-        serializer = ChangePasswordSerializer(data=request.data)
-        if serializer.is_valid():
-            user = request.user
-            if not user.check_password(serializer.validated_data['old_password']):
-                return Response({'old_password': ['Wrong password.']}, status=status.HTTP_400_BAD_REQUEST)
-            user.set_password(serializer.validated_data['new_password'])
-            user.save()
-            return Response({'message': 'Password updated successfully'}, status=status.HTTP_200_OK)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-
-
+    @action(detail=False, methods=['POST'], url_path='forgot-password')
     def forgot_password(self, request):
         serializer = ForgotPasswordSerializer(data=request.data)
         if serializer.is_valid():
@@ -83,10 +76,25 @@ class UserViewSet(ModelViewSet):
             if not user:
                 return Response({'error': 'User with this email does not exist.'}, status=status.HTTP_400_BAD_REQUEST)
 
-            code = User.objects.make_random_password(length=6, allowed_chars='0123456789')
+            code = str(random.randint(100000, 999999))
             user.reset_code = code
             user.save()
 
+            send_mail(
+                subject='Password Reset Code',
+                message=f'Your reset code is: {code}',
+                from_email=settings.EMAIL_HOST_USER,
+                recipient_list=[email],
+                fail_silently=False,
+            )
+
+            print("RESET CODE:", code)
+            return Response({'message': 'Reset code sent.', 'code': code}, status=status.HTTP_200_OK)
+
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    
+    @action(detail=False, methods=['POST'], url_path='reset-password')
     def reset_password(self, request):
         serializer = ResetPasswordSerializer(data=request.data)
         if serializer.is_valid():

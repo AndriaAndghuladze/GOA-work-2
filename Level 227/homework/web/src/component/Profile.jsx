@@ -11,26 +11,7 @@ export default function Profile() {
         profile_picture: null
     })
 
-    const [isforgotPassword, setIsForgotPassword] = useState(false)
-    const [forgotPasswordData, setForgotPasswordData] = useState({
-        email: ''
-    })
-
-    const handleForgotPasswordChange = (e) => {
-        const { name, value } = e.target
-        setForgotPasswordData({ 
-            ...forgotPasswordData,
-            [name]: value
-        })
-    }
-
-    const handleSendCode = async () => {
-        try {
-            await api.post('forgot-password/', forgotPasswordData)
-        } catch (e) {
-            console.log(e)
-        }
-    }
+    
 
     useEffect(() => {
         if (currentUser) {
@@ -94,16 +75,7 @@ export default function Profile() {
         <>
             <h1>Profile</h1>
             <button onClick={() => setIsEditing(!isEditing)}>edit profile</button>
-            <button onClick={() => setIsForgotPassword(!isforgotPassword)}>forgot password</button>
-            {
-                isforgotPassword ?
-                <div>
-                    <h2>Forgot Password</h2>
-                    <input type="email" placeholder="email" name="email" value={forgotPasswordData?.email} onChange={handleForgotPasswordChange} />
-                    <button onClick={handleSendCode}>Send Code</button>
-                </div> :
-                null
-            }
+
             {
                 isEditing ?
                 <ul>

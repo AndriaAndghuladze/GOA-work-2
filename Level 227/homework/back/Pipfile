@@ -6,9 +6,9 @@ name = "pypi"
 [packages]
 django-cors-headers = "*"
 djangorestframework = "*"
-django = "*"
 pillow = "*"
 python-decouple = "*"
+django = "*"
 
 [dev-packages]
 
