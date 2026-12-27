@@ -9,7 +9,7 @@ const Protected = ({children}) => {
     const loggedIn = currentUser?.id !== null
 
 
-    if (location.pathname === '/' || location.pathname === '/profile') {
+    if (location.pathname === '/' || location.pathname === '/profile' || location.pathname === '/change-password' || location.pathname === '/forgot-password' || location.pathname.startsWith('/user-profile/')) {
         if (!loggedIn){
             navigate('/login')
         }

@@ -14,6 +14,7 @@ from .serializers import ChangePasswordSerializer, ForgotPasswordSerializer, Log
 from .models import Task, User
 from rest_framework.permissions import IsAuthenticated
 from django.contrib.auth import authenticate, login, logout
+from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
 
 class TaskViewSet(ModelViewSet):
     queryset = Task.objects.all()
@@ -27,6 +28,11 @@ class TaskViewSet(ModelViewSet):
         serializer.save(user = self.request.user)
 
 class UserViewSet(ModelViewSet):
+
+    parser_classes = [
+        MultiPartParser, FormParser, JSONParser
+    ] 
+
     queryset = User.objects.all()
     serializer_class = UserSerializer
     

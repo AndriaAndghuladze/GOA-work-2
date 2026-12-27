@@ -1,11 +1,18 @@
 import api from "../api/axsios"
 import { useState, useEffect } from "react"
+import {Link} from "react-router-dom"
+import { useContext } from "react"
+import { UserContext } from "../App"
 
 function MainPage() {
+
+    const { currentUser } = useContext(UserContext)
+
     const [tasks, setTasks] = useState([])
     const [task, setTask] = useState('')
     const [editingTaskID, setEditingTaskID] = useState(null)
     const [editingValue, setEditingValue] = useState('')
+    const [usersInfo, setUsersInfo] = useState(null)
 
 
     const getTasks = async () => {
@@ -29,9 +36,15 @@ function MainPage() {
         await api.delete(`tasks/${id}/`)
         setTasks(prev => prev.filter(tsk => tsk.id !== id))
     }
+
+    const getUsersInfo = async () => {
+        const response = await api.get('users/')
+        setUsersInfo(response.data)
+    }
     
     useEffect(() => {
         getTasks()
+        getUsersInfo()
     }, [])
     
     const handleEditSubmit = async (e) => {
@@ -48,8 +61,22 @@ function MainPage() {
         })
     }
 
+
+
     return (
+
         <>
+            <ul>
+                {
+                    usersInfo?.map(user => {
+                        if (user.id === currentUser.id) return null
+                        return <Link to={`/user-profile/${user.id}`}><li key={`user-${user.id}`}>{user.username}</li></Link> 
+                    })
+                }
+            </ul>
+
+            
+
             <form onSubmit={handleSubmit}>
                 <input type="text" name="task" onChange={(e) => setTask(e.target.value)} />
                 <button type="submit">submit</button>
@@ -73,6 +100,8 @@ function MainPage() {
                     })
                 }
             </section>
+
+
         </>
     )
 }
